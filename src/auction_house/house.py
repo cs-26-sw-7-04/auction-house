@@ -192,6 +192,7 @@ class AuctionHouse:
             self.c.notifier.auction_closed(auction)
             raise
 
+        allocated_at = self.clock()
         # (not under lock), dispatch tasks to external systems
         # Deployment is "per task"
         handles: dict[uuid.UUID, str] = {}
@@ -201,10 +202,12 @@ class AuctionHouse:
                     handle = self.c.deployer.deploy(tasks[task_id], award.bidder_id)
                 except Exception:  # one failed dispatch must not block the others
                     log.exception("deploying task %s to %s failed", task_id, award.bidder_id)
-                    self._set(task_id, status=auction_house.domain.TaskStatus.FAILED, bidder_id=award.bidder_id)
+                    self._set(task_id, status=auction_house.domain.TaskStatus.FAILED, bidder_id=award.bidder_id,
+                              allocated_at=allocated_at)
                 else:
                     handles[task_id] = handle
-                    self._set(task_id, status=auction_house.domain.TaskStatus.EXECUTING, bidder_id=award.bidder_id, handle=handle)
+                    self._set(task_id, status=auction_house.domain.TaskStatus.EXECUTING, bidder_id=award.bidder_id,
+                              allocated_at=allocated_at, handle=handle)
 
         # with lock, handle that nobody won and record outcome to notifier
         with self._lock:

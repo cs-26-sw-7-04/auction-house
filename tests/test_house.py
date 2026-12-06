@@ -143,6 +143,7 @@ def test_full_round(house):
     for task_id in first.task_ids:
         task = house.get_task(task_id, "s")
         assert (task.status, task.bidder_id) == (TaskStatus.EXECUTING, "a")
+        assert task.allocated_at == house.clock()
     assert {t for a in house.assignments_of("a") for t in a.task_ids} == set(first.task_ids)
     assert house.assignments_of("b") == []
 

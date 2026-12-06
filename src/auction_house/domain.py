@@ -89,6 +89,7 @@ class Task(Model):
     spec: TaskSpec
     status: TaskStatus = TaskStatus.PENDING
     submitted_at: UtcDatetime
+    allocated_at: UtcDatetime | None = None
     rounds: int = Field(0, description="Auctions this task has been part of")
     auction_id: uuid.UUID | None = None
     bidder_id: str | None = Field(None, description="The winner, once awarded")
